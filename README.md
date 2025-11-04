@@ -4,9 +4,11 @@ Custom ComfyUI nodes that automatically populate dropdowns based on your folder 
 
 ## Available Nodes
 
-This package includes two nodes:
+This package includes four nodes:
 1. **Easy File Name** - Full path and user selection with multiple outputs
 2. **User Select** - Simple user-only selection node
+3. **Load Images From Directory Path** - Load images from a directory path with advanced options
+4. **Character Lora Select** - Auto-detect characters and load pre-configured lora file names
 
 ## Features
 
@@ -140,3 +142,163 @@ Changes to `config.json` and `users.json` are picked up automatically:
 - Both dropdowns will now reflect the latest configuration
 
 No need to restart ComfyUI!
+
+## Load Images From Directory Path Node
+
+This node loads a batch of images from a directory path. It's a standalone version extracted from the Video Helper Suite with no dependencies on that extension.
+
+### Inputs
+
+- **directory** (required): Full path to the directory containing images (e.g., `X:/path/to/images`)
+- **image_load_cap** (optional): Maximum number of images to load (0 = load all)
+- **skip_first_images** (optional): Number of images to skip from the beginning
+- **select_every_nth** (optional): Load every Nth image (e.g., 2 = load every 2nd image)
+- **meta_batch** (optional): VHS_BatchManager for advanced batch processing
+
+### Outputs
+
+- **IMAGE**: Batch of loaded images as tensors
+- **MASK**: Alpha channel masks (if images have transparency)
+- **frame_count**: Number of images loaded
+- **file_paths**: List of strings containing the full path to each loaded image file
+
+### Features
+
+- **Automatic Size Normalization**: All images are resized to the most common dimensions in the batch
+- **Alpha Channel Support**: Automatically detects and processes transparency
+- **Progress Bar**: Shows loading progress in ComfyUI
+- **File Caching**: Uses file hashes to detect when directory contents change
+- **Filtering Options**: Skip images, limit count, or select at intervals
+
+### Usage Example
+
+1. Add the "Load Images From Directory Path" node to your workflow
+2. Enter the full path to your image directory (e.g., `X:/renders/output`)
+3. Optionally configure loading parameters:
+   - Set `image_load_cap` to 100 to load only the first 100 images
+   - Set `skip_first_images` to 10 to skip the first 10 images
+   - Set `select_every_nth` to 2 to load every other image
+4. Connect the IMAGE output to your processing nodes
+
+The node will automatically handle different image sizes, formats, and orientations.
+
+## Character Lora Select Node
+
+This node automatically detects characters from a configured folder and outputs pre-configured lora file names for easy character loading. Perfect for managing multiple character loras across different models.
+
+### Configuration (`character_config.json`)
+
+**Easy Way**: Open `character_config_editor.html` in your browser for a visual editor with search and live preview!
+
+**Manual Way**: Edit the `character_config.json` file to configure your character folder and lora mappings:
+
+```json
+{
+  "character_folder": "X:\\path\\to\\characters",
+  "character_loras": {
+    "bubble": {
+      "lora_sdxl": "bubble_loraSDXL.safetensors",
+      "lora_qwen": "bubble_loraQWEN.safetensors"
+    },
+    "sophie": {
+      "lora_sdxl": "sophie_loraSDXL.safetensors",
+      "lora_qwen": "sophie_loraQWEN.safetensors"
+    }
+  }
+}
+```
+
+- **character_folder**: Absolute path to the folder containing your character subdirectories
+- **character_loras**: Object mapping character names to their lora files
+  - Each character has two lora entries: `lora_sdxl` and `lora_qwen`
+  - Use just the filename (e.g., `"bubble_loraSDXL.safetensors"`)
+
+### How It Works
+
+1. The node scans the `character_folder` and finds all subdirectories
+2. Each subdirectory name becomes a character option in the dropdown
+3. When you select a character, the node looks up that character in `character_loras`
+4. It outputs the two configured lora filenames as strings
+
+### Folder Structure Example
+
+```
+X:\path\to\characters\
+  bubble\
+    (character files)
+  sophie\
+    (character files)
+  amy\
+    (character files)
+```
+
+The dropdown will show: **bubble**, **sophie**, **amy**
+
+### Inputs
+
+- **character**: Dropdown populated with character names from your character folder
+  - **⚠️ IMPORTANT**: Defaults to "PLEASE SELECT A CHARACTER" - you must choose a value!
+
+### Outputs
+
+- **lora_sdxl**: The configured SDXL lora filename for the selected character (STRING)
+- **lora_qwen**: The configured QWEN lora filename for the selected character (STRING)
+
+### Usage Example
+
+1. Add the "Character Lora Select" node to your workflow
+2. Select a character from the dropdown (e.g., "bubble")
+3. Connect the outputs:
+   - `lora_sdxl` → to your SDXL lora loader node
+   - `lora_qwen` → to your QWEN lora loader node
+4. The lora loaders will receive the pre-configured filenames
+
+### Benefits
+
+- **No Manual Entry**: Select characters from a dropdown instead of typing lora names
+- **Centralized Configuration**: Manage all character-lora mappings in one config file
+- **Auto-Discovery**: Automatically detects new characters when they're added to the folder
+- **Multi-Model Support**: Configure different loras for different models (SDXL, QWEN, etc.)
+- **Hot Reload**: Changes to the config are picked up when you refresh the node
+
+### Notes
+
+- The node only outputs the lora filenames as strings - you still need lora loader nodes to actually load them
+- Both lora fields are optional - if a character doesn't need a particular lora, you can leave it as an empty string
+- Character names in the config must match the folder names exactly (case-sensitive)
+
+### HTML Config Editor
+
+The `character_config_editor.html` file provides a visual interface for editing your character configurations:
+
+**Features:**
+- 📁 **Load JSON**: Start by loading your existing `character_config.json` file
+- 🖱️ **Drag & Drop**: Drag the JSON file directly onto the upload area
+- ➕ **Add Characters**: Easily add new character entries with one click
+- 🗑️ **Delete Characters**: Remove characters you don't need anymore
+- 🔍 **Search**: Quickly find characters by name
+- 📊 **Statistics**: See how many characters are configured vs empty
+- 🌙 **Dark Mode**: Beautiful dark theme that's easy on the eyes
+- 🎨 **Modern UI**: Responsive design with smooth animations
+- 📋 **Copy to Clipboard**: One-click copy of the generated JSON
+- ✅ **Live Preview**: See the JSON output update in real-time
+- 🧹 **Clear All**: Quick reset button for all fields
+- 🔄 **Reload**: Switch to a different config file without closing the editor
+- ⌨️ **Keyboard Support**: Press Enter to quickly add new characters
+
+**How to Use:**
+1. Open `character_config_editor.html` in any web browser
+2. **Load your `character_config.json`** file by clicking the upload area or dragging the file
+3. The editor will populate with all characters from your config
+4. **Add new characters**: Type a name in the text field and click "Add Character" (or press Enter)
+5. **Edit lora paths**: Fill in or edit the lora filenames for each character
+6. **Delete characters**: Click the "Delete" button on any character card you want to remove
+7. Click "Generate JSON" to see the updated output
+8. Click "Copy to Clipboard"
+9. Paste the JSON back into `character_config.json` and save
+
+**Tips:**
+- The editor dynamically loads from your JSON file, so it works with any number of characters
+- New characters are automatically highlighted in green and scrolled into view
+- If you try to add a duplicate character, it will scroll to the existing one
+- All your existing data is preserved when loading the file

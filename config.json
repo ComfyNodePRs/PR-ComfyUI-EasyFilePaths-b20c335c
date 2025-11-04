@@ -1,4 +1,4 @@
 {
-  "base_folder": "X:\\ComfyUI\\custom_nodes\\easy_filenamer\\example folders\\characters",
+  "base_folder": "/workspace/StageCraft_content/characters",
   "story_pattern": "stories"
 }

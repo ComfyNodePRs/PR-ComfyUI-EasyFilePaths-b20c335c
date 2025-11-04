@@ -153,7 +153,7 @@ class EasyFileNameNode:
     RETURN_TYPES = ("STRING", "STRING", "STRING")
     RETURN_NAMES = ("relative_path", "absolute_path", "user")
     FUNCTION = "process"
-    CATEGORY = "utility"
+    CATEGORY = "EasyFilePaths"
     DESCRIPTION = "Output relative and absolute file paths based on selected story and user"
     
     def process(self, story_path, user):

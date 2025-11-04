@@ -41,7 +41,7 @@ class UserSelectNode:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("user",)
     FUNCTION = "process"
-    CATEGORY = "utility"
+    CATEGORY = "EasyFilePaths"
     DESCRIPTION = "Output the selected user name"
     
     def process(self, user):
