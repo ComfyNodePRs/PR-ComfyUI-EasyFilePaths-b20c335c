@@ -3,16 +3,26 @@ import json
 from typing import List, Tuple
 
 CONFIG_DIR = os.path.join(os.path.dirname(__file__), "configs")
-STORYLIST_CONFIG = os.path.join(CONFIG_DIR, "storylist_config.json")
+REMOTE_CONFIG_DIR = "/runpod-volume/configs"
+STORYLIST_CONFIG_FILENAME = "storylist_config.json"
+
+def resolve_config_path(filename: str) -> str:
+    """Resolve configuration file path, preferring remote directory when available."""
+    if os.path.isdir(REMOTE_CONFIG_DIR):
+        remote_path = os.path.join(REMOTE_CONFIG_DIR, filename)
+        if os.path.exists(remote_path):
+            return remote_path
+    return os.path.join(CONFIG_DIR, filename)
 
 def load_config():
-    """Load configuration from configs/storylist_config.json"""
+    """Load configuration from remote or local storylist_config.json"""
     base_folder = ""
     story_pattern = "stories"
+    config_path = resolve_config_path(STORYLIST_CONFIG_FILENAME)
     
-    if os.path.exists(STORYLIST_CONFIG):
+    if os.path.exists(config_path):
         try:
-            with open(STORYLIST_CONFIG, 'r') as f:
+            with open(config_path, 'r') as f:
                 config = json.load(f)
                 base_folder = config.get("base_folder", "")
                 story_pattern = config.get("story_pattern", "stories")

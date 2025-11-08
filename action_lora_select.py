@@ -3,22 +3,34 @@ import json
 
 
 CONFIG_DIR = os.path.join(os.path.dirname(__file__), "configs")
-ACTION_CONFIG_PATH = os.path.join(CONFIG_DIR, "action_config.json")
+REMOTE_CONFIG_DIR = "/runpod-volume/configs"
+ACTION_CONFIG_FILENAME = "action_config.json"
+
+
+def resolve_action_config_path():
+    """Resolve action config path, preferring remote directory when available."""
+    if os.path.isdir(REMOTE_CONFIG_DIR):
+        remote_path = os.path.join(REMOTE_CONFIG_DIR, ACTION_CONFIG_FILENAME)
+        if os.path.exists(remote_path):
+            return remote_path
+    return os.path.join(CONFIG_DIR, ACTION_CONFIG_FILENAME)
 
 
 def load_action_section(section_name):
     """Load a specific action section from configs/action_config.json."""
     action_loras = {}
     
-    if os.path.exists(ACTION_CONFIG_PATH):
+    config_path = resolve_action_config_path()
+    
+    if os.path.exists(config_path):
         try:
-            with open(ACTION_CONFIG_PATH, 'r') as f:
+            with open(config_path, 'r') as f:
                 config = json.load(f)
                 action_loras = config.get(section_name, {})
         except Exception as e:
             print(f"Error loading action config section '{section_name}': {e}")
     else:
-        print(f"Action config file '{ACTION_CONFIG_PATH}' not found. Using defaults.")
+        print(f"Action config file '{config_path}' not found. Using defaults.")
     
     return action_loras
 
@@ -70,7 +82,7 @@ class WanActionSelectNode:
         action_loras = load_action_section(self.SECTION_NAME)
         if action not in action_loras:
             raise ValueError(
-                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {ACTION_CONFIG_PATH}. "
+                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {resolve_action_config_path()}. "
                 "Please add a lora mapping for this action."
             )
         
@@ -124,7 +136,7 @@ class ChromaActionSelectNode:
         action_loras = load_action_section(self.SECTION_NAME)
         if action not in action_loras:
             raise ValueError(
-                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {ACTION_CONFIG_PATH}. "
+                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {resolve_action_config_path()}. "
                 "Please add a lora mapping for this action."
             )
         
@@ -168,7 +180,7 @@ class QwenActionSelectNode:
         action_loras = load_action_section(self.SECTION_NAME)
         if action not in action_loras:
             raise ValueError(
-                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {ACTION_CONFIG_PATH}. "
+                f"Action '{action}' is not configured in section '{self.SECTION_NAME}' of {resolve_action_config_path()}. "
                 "Please add a lora mapping for this action."
             )
         

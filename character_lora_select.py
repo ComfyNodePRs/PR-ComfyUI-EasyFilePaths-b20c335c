@@ -2,9 +2,23 @@ import os
 import json
 
 
+CONFIG_DIR = os.path.join(os.path.dirname(__file__), "configs")
+REMOTE_CONFIG_DIR = "/runpod-volume/configs"
+CHARACTER_CONFIG_FILENAME = "character_config.json"
+
+
+def resolve_character_config_path():
+    """Resolve character config path, preferring remote directory when available."""
+    if os.path.isdir(REMOTE_CONFIG_DIR):
+        remote_path = os.path.join(REMOTE_CONFIG_DIR, CHARACTER_CONFIG_FILENAME)
+        if os.path.exists(remote_path):
+            return remote_path
+    return os.path.join(CONFIG_DIR, CHARACTER_CONFIG_FILENAME)
+
+
 def load_character_config():
     """Load character configuration from configs/character_config.json"""
-    config_path = os.path.join(os.path.dirname(__file__), "configs", "character_config.json")
+    config_path = resolve_character_config_path()
     character_loras = {}
     
     if os.path.exists(config_path):

@@ -23,6 +23,7 @@ This package includes six core node families:
 - **Hot Reload**: Changes to config are picked up when you add/refresh the node - no restart needed
 - **Character Presets**: Define per-character SDXL/QWEN/Chroma loras, per-model power values, and reusable prompt snippets in `configs/character_config.json`
 - **Action Presets**: Configure WAN, Chroma, and QWEN action mappings in `configs/action_config.json`
+- **Remote Config Support**: Automatically prefers `/runpod-volume/configs` when present, falling back to bundled configs otherwise
 - **Visual Editor**: Use `character_config_editor.html` to manage lora paths, power sliders, and prompts in a modern dark-mode UI
 
 ## Installation
@@ -39,6 +40,8 @@ This package includes six core node families:
 ### Story List Configuration (`configs/storylist_config.json`)
 
 Edit the `configs/storylist_config.json` file in this folder. **Use absolute paths** for the `base_folder`:
+
+> ℹ️ **Remote Override:** If `/runpod-volume/configs/storylist_config.json` exists, it will be used instead of the local file. This makes it easy to host shared configs while keeping project defaults as a fallback.
 
 ```json
 {
@@ -197,6 +200,8 @@ This node reads the `configs/character_config.json` file and outputs pre-configu
 
 **Manual Way**: Edit the `configs/character_config.json` file to configure your character mappings:
 
+> ℹ️ **Remote Override:** If `/runpod-volume/configs/character_config.json` exists, it replaces the bundled config automatically.
+
 ```json
 {
   "character_loras": {
@@ -342,6 +347,8 @@ Three companion nodes share a single `configs/action_config.json` file, each foc
 - `wan_actions`: Object keyed by action name with `primary_lora` / `secondary_lora`
 - `chroma_actions`: Action name → lora path string
 - `qwen_actions`: Action name → lora path string
+
+> ℹ️ **Remote Override:** Place a copy at `/runpod-volume/configs/action_config.json` to maintain a central action library. The local config is used only when the remote path is absent.
 
 ### WAN Action Select
 - **Outputs**: `primary_lora`, `secondary_lora`
