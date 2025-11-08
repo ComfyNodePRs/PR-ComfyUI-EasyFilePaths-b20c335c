@@ -229,13 +229,32 @@
             background: #1a1a1a;
             color: #e0e0e0;
         }
+        .lora-field textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #3a3a3a;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            resize: vertical;
+            min-height: 80px;
+        }
 
         .lora-field input:focus {
             outline: none;
             border-color: #667eea;
         }
+        .lora-field textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
 
         .lora-field input::placeholder {
+            color: #666;
+        }
+        .lora-field textarea::placeholder {
             color: #666;
         }
 
@@ -494,11 +513,6 @@
                 </div>
             </div>
 
-            <div class="folder-path">
-                <label>📁 Character Folder Path:</label>
-                <input type="text" id="characterFolder" placeholder="Enter the path to your characters folder">
-            </div>
-
             <div class="stats">
                 <span>Total Characters: <span id="totalCount">0</span></span>
                 <span>Configured: <span id="configuredCount">0</span></span>
@@ -606,9 +620,6 @@
             // Set loaded file name
             document.getElementById('loadedFileName').textContent = loadedFileName;
 
-            // Set character folder
-            document.getElementById('characterFolder').value = loadedConfig.character_folder || '';
-
             // Generate character cards
             generateCharacterCards();
             updateStats();
@@ -623,6 +634,12 @@
             
             characters.forEach(char => {
                 const loraData = loadedConfig.character_loras[char];
+                if (!loraData.hasOwnProperty('lora_chroma')) loraData.lora_chroma = '';
+                if (!loraData.hasOwnProperty('power_sdxl')) loraData.power_sdxl = 1.0;
+                if (!loraData.hasOwnProperty('power_qwen')) loraData.power_qwen = 1.0;
+                if (!loraData.hasOwnProperty('power_chroma')) loraData.power_chroma = 1.0;
+                if (!loraData.hasOwnProperty('character_prompt')) loraData.character_prompt = '';
+                
                 const card = document.createElement('div');
                 card.className = 'character-card';
                 card.setAttribute('data-character', char);
@@ -648,6 +665,49 @@
                                placeholder="e.g., ${char}_loraQWEN.safetensors"
                                onchange="updateStats()">
                     </div>
+                    <div class="lora-field">
+                        <label>🎶 Chroma Lora:</label>
+                        <input type="text" 
+                               id="${char}_chroma" 
+                               value="${loraData.lora_chroma || ''}"
+                               placeholder="e.g., ${char}_loraChroma.safetensors"
+                               onchange="updateStats()">
+                    </div>
+                    <div class="lora-field">
+                        <label>📝 Character Prompt:</label>
+                        <textarea 
+                               id="${char}_prompt" 
+                               rows="3"
+                               placeholder="Describe ${char} here..."
+                               onchange="updateStats()">${loraData.character_prompt || ''}</textarea>
+                    </div>
+                    <div class="lora-field">
+                        <label>⚡ SDXL Power:</label>
+                        <input type="number"
+                               id="${char}_power_sdxl"
+                               value="${loraData.power_sdxl}"
+                               step="0.05"
+                               min="0"
+                               onchange="validatePowerValue(this)">
+                    </div>
+                    <div class="lora-field">
+                        <label>⚡ QWEN Power:</label>
+                        <input type="number"
+                               id="${char}_power_qwen"
+                               value="${loraData.power_qwen}"
+                               step="0.05"
+                               min="0"
+                               onchange="validatePowerValue(this)">
+                    </div>
+                    <div class="lora-field">
+                        <label>⚡ Chroma Power:</label>
+                        <input type="number"
+                               id="${char}_power_chroma"
+                               value="${loraData.power_chroma}"
+                               step="0.05"
+                               min="0"
+                               onchange="validatePowerValue(this)">
+                    </div>
                 `;
                 
                 grid.appendChild(card);
@@ -659,7 +719,6 @@
 
         // Generate JSON from form data
         function generateJSON() {
-            const characterFolder = document.getElementById('characterFolder').value;
             const characterLoras = {};
             
             const characters = Object.keys(loadedConfig.character_loras);
@@ -667,17 +726,26 @@
             characters.forEach(char => {
                 const sdxlInput = document.getElementById(`${char}_sdxl`);
                 const qwenInput = document.getElementById(`${char}_qwen`);
+                const chromaInput = document.getElementById(`${char}_chroma`);
+                const promptInput = document.getElementById(`${char}_prompt`);
+                const powerSDXLInput = document.getElementById(`${char}_power_sdxl`);
+                const powerQwenInput = document.getElementById(`${char}_power_qwen`);
+                const powerChromaInput = document.getElementById(`${char}_power_chroma`);
                 
-                if (sdxlInput && qwenInput) {
+                if (sdxlInput && qwenInput && chromaInput && promptInput) {
                     characterLoras[char] = {
                         "lora_sdxl": sdxlInput.value.trim(),
-                        "lora_qwen": qwenInput.value.trim()
+                        "lora_qwen": qwenInput.value.trim(),
+                        "lora_chroma": chromaInput.value.trim(),
+                        "character_prompt": promptInput.value.trim(),
+                        "power_sdxl": parsePowerValue(powerSDXLInput ? powerSDXLInput.value : 1.0),
+                        "power_qwen": parsePowerValue(powerQwenInput ? powerQwenInput.value : 1.0),
+                        "power_chroma": parsePowerValue(powerChromaInput ? powerChromaInput.value : 1.0)
                     };
                 }
             });
             
             const config = {
-                "character_folder": characterFolder,
                 "character_loras": characterLoras
             };
             
@@ -707,8 +775,18 @@
                 characters.forEach(char => {
                     const sdxlInput = document.getElementById(`${char}_sdxl`);
                     const qwenInput = document.getElementById(`${char}_qwen`);
+                    const chromaInput = document.getElementById(`${char}_chroma`);
+                    const promptInput = document.getElementById(`${char}_prompt`);
+                    const powerSDXLInput = document.getElementById(`${char}_power_sdxl`);
+                    const powerQwenInput = document.getElementById(`${char}_power_qwen`);
+                    const powerChromaInput = document.getElementById(`${char}_power_chroma`);
                     if (sdxlInput) sdxlInput.value = '';
                     if (qwenInput) qwenInput.value = '';
+                    if (chromaInput) chromaInput.value = '';
+                    if (promptInput) promptInput.value = '';
+                    if (powerSDXLInput) powerSDXLInput.value = '1.0';
+                    if (powerQwenInput) powerQwenInput.value = '1.0';
+                    if (powerChromaInput) powerChromaInput.value = '1.0';
                 });
                 updateStats();
             }
@@ -748,12 +826,16 @@
             characters.forEach(char => {
                 const sdxlInput = document.getElementById(`${char}_sdxl`);
                 const qwenInput = document.getElementById(`${char}_qwen`);
+                const chromaInput = document.getElementById(`${char}_chroma`);
+                const promptInput = document.getElementById(`${char}_prompt`);
                 
-                if (sdxlInput && qwenInput) {
+                if (sdxlInput && qwenInput && chromaInput && promptInput) {
                     const sdxl = sdxlInput.value.trim();
                     const qwen = qwenInput.value.trim();
+                    const chroma = chromaInput.value.trim();
+                    const prompt = promptInput.value.trim();
                     
-                    if (sdxl || qwen) {
+                    if (sdxl || qwen || chroma || prompt) {
                         configured++;
                     } else {
                         empty++;
@@ -803,7 +885,12 @@
             // Add new character to config
             loadedConfig.character_loras[characterName] = {
                 "lora_sdxl": "",
-                "lora_qwen": ""
+                "lora_qwen": "",
+                "lora_chroma": "",
+                "character_prompt": "",
+                "power_sdxl": 1.0,
+                "power_qwen": 1.0,
+                "power_chroma": 1.0
             };
             
             // Clear input
@@ -838,6 +925,15 @@
                 generateCharacterCards();
                 updateStats();
             }
+        }
+
+        function parsePowerValue(value) {
+            const num = parseFloat(value);
+            return Number.isFinite(num) ? num : 1.0;
+        }
+
+        function validatePowerValue(input) {
+            input.value = parsePowerValue(input.value).toString();
         }
     </script>
 </body>

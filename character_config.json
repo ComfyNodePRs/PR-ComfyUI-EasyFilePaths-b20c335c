@@ -1,165 +1,292 @@
 {
-  "character_folder": "/workspace/StageCraft_content/characters",
   "character_loras": {
     "amazonian": {
       "lora_sdxl": "sdxl/character/amazonian_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_amazonian_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/amazonian_placeholder.safetensors"
+      "lora_chroma": "chroma/character/amazonian_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "braid": {
       "lora_sdxl": "sdxl/character/braid_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_braid_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/braid_placeholder.safetensors"
+      "lora_chroma": "chroma/character/braid_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "bubble": {
-      "lora_sdxl": "sdxl/character/Bubble_stage02_v01.safetensors",
+      "lora_sdxl": "Bubble_stage02_v01",
       "lora_qwen": "qwen/character/qwen_bubble_stage02.safetensors",
-      "lora_chroma": "chroma/character/bubble_placeholder.safetensors"
+      "lora_chroma": "bubble_quick.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "buttercup": {
       "lora_sdxl": "sdxl/character/buttercup_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_buttercup_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/buttercup_placeholder.safetensors"
+      "lora_chroma": "chroma/character/buttercup_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "catwalk": {
       "lora_sdxl": "sdxl/character/Catwalk_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_Catwalk_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/catwalk_placeholder.safetensors"
+      "lora_chroma": "chroma/character/catwalk_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "charm": {
       "lora_sdxl": "sdxl/character/Charm_stage03_v02.safetensors",
       "lora_qwen": "qwen/character/qwen_character_Charm_stage01_v06_rank16.safetensors",
-      "lora_chroma": "chroma/character/charm_placeholder.safetensors"
+      "lora_chroma": "chroma/character/charm_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "cinderblock": {
       "lora_sdxl": "sdxl/character/cinderblock_stage01_v02.safetensors",
       "lora_qwen": "qwen/character/qwen_cinderblock_stage01_v02.safetensors",
-      "lora_chroma": "chroma/character/cinderblock_placeholder.safetensors"
+      "lora_chroma": "chroma/character/cinderblock_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "dune": {
       "lora_sdxl": "sdxl/character/Dune_stage02_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_Dune_stage02_01.safetensors",
-      "lora_chroma": "chroma/character/dune_placeholder.safetensors"
+      "lora_chroma": "chroma/character/dune_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "fable": {
       "lora_sdxl": "sdxl/character/Fable_stage03_v02.safetensors",
       "lora_qwen": "qwen/character/qwen_character_Fable_stage01_v06_rank16.safetensors",
-      "lora_chroma": "chroma/character/fable_placeholder.safetensors"
+      "lora_chroma": "chroma/character/fable_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "floral": {
       "lora_sdxl": "sdxl/character/floral_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_floral_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/floral_placeholder.safetensors"
+      "lora_chroma": "chroma/character/floral_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "foxyflame": {
       "lora_sdxl": "sdxl/character/FoxyFlame_stage02_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_FoxyFlame_stage02.safetensors",
-      "lora_chroma": "chroma/character/foxyflame_placeholder.safetensors"
+      "lora_chroma": "chroma/character/foxyflame_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "glade": {
       "lora_sdxl": "sdxl/character/glade_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_glade_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/glade_placeholder.safetensors"
+      "lora_chroma": "chroma/character/glade_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "glide": {
       "lora_sdxl": "sdxl/character/Glide_stage02_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_glide_stage02.safetensors",
-      "lora_chroma": "chroma/character/glide_placeholder.safetensors"
+      "lora_chroma": "chroma/character/glide_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "gold": {
       "lora_sdxl": "sdxl/character/gold_stage01_v02.safetensors",
       "lora_qwen": "qwen/character/qwen_gold_stage01_v02.safetensors",
-      "lora_chroma": "chroma/character/gold_placeholder.safetensors"
+      "lora_chroma": "chroma/character/gold_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "hawk": {
       "lora_sdxl": "sdxl/character/hawk_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_hawk_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/hawk_placeholder.safetensors"
+      "lora_chroma": "chroma/character/hawk_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "kitten": {
       "lora_sdxl": "sdxl/character/kitten_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_kitten_stage01_v01/qwen_kitten_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/kitten_placeholder.safetensors"
+      "lora_chroma": "chroma/character/kitten_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "lolly": {
       "lora_sdxl": "sdxl/character/lolly_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_lolly_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/lolly_placeholder.safetensors"
+      "lora_chroma": "chroma/character/lolly_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "metro": {
       "lora_sdxl": "sdxl/character/Metro_stage01_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_Metro_stage01_v01.safetensors",
-      "lora_chroma": "chroma/character/metro_placeholder.safetensors"
+      "lora_chroma": "chroma/character/metro_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "mezcal": {
       "lora_sdxl": "sdxl/character/Mezcal_stage02_v01.safetensors",
       "lora_qwen": "qwen/character/qwen_Mezcal_stage02_01.safetensors",
-      "lora_chroma": "chroma/character/mezcal_placeholder.safetensors"
+      "lora_chroma": "chroma/character/mezcal_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "pie": {
       "lora_sdxl": "sdxl/character/pie_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_pie_stage01_v01/qwen_pie_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/pie_placeholder.safetensors"
+      "lora_chroma": "chroma/character/pie_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "sand": {
       "lora_sdxl": "sdxl/character/sand_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_sand_stage01_v01/qwen_sand_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/sand_placeholder.safetensors"
+      "lora_chroma": "chroma/character/sand_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "slick": {
       "lora_sdxl": "sdxl/character/slick_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_slick_stage01_v01/qwen_slick_stage01_v01_000001000.safetensors",
-      "lora_chroma": "chroma/character/slick_placeholder.safetensors"
+      "lora_chroma": "chroma/character/slick_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "smolder": {
       "lora_sdxl": "sdxl/character/Smolder_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_Smolder_datasets_v01/qwen_Smolder_datasets_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/smolder_placeholder.safetensors"
+      "lora_chroma": "chroma/character/smolder_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "spiral": {
       "lora_sdxl": "sdxl/character/Spiral_stage02_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_spiral_stage02/qwen_spiral_stage02_000001250.safetensors",
-      "lora_chroma": "chroma/character/spiral_placeholder.safetensors"
+      "lora_chroma": "chroma/character/spiral_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "strawberry": {
       "lora_sdxl": "sdxl/character/strawberry_stage01_v03.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_strawberry_stage01_v03/qwen_strawberry_stage01_v03_000000500.safetensors",
-      "lora_chroma": "chroma/character/strawberry_placeholder.safetensors"
+      "lora_chroma": "chroma/character/strawberry_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "strip": {
       "lora_sdxl": "sdxl/character/strip_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_strip_stage01_v01/qwen_strip_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/strip_placeholder.safetensors"
+      "lora_chroma": "chroma/character/strip_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "suits": {
       "lora_sdxl": "sdxl/character/Suits_stage02_01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_Suits_stage02_01/qwen_Suits_stage02_01_000001000.safetensors",
-      "lora_chroma": "chroma/character/suits_placeholder.safetensors"
+      "lora_chroma": "chroma/character/suits_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "tornado": {
       "lora_sdxl": "sdxl/character/tornado_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_tornado_stage01_v01/qwen_tornado_stage01_v01_000000750.safetensors",
-      "lora_chroma": "chroma/character/tornado_placeholder.safetensors"
+      "lora_chroma": "chroma/character/tornado_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "umbra": {
       "lora_sdxl": "sdxl/character/Umbra_stage03_v01.safetensors",
       "lora_qwen": "",
-      "lora_chroma": "chroma/character/umbra_placeholder.safetensors"
+      "lora_chroma": "chroma/character/umbra_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "violet": {
       "lora_sdxl": "sdxl/character/violet_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_violet_stage01_v01/qwen_violet_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/violet_placeholder.safetensors"
+      "lora_chroma": "chroma/character/violet_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "virtuoso": {
       "lora_sdxl": "sdxl/character/Virtuoso_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_Virtuoso_stage01_v01/qwen_Virtuoso_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/virtuoso_placeholder.safetensors"
+      "lora_chroma": "chroma/character/virtuoso_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     },
     "wrap": {
       "lora_sdxl": "sdxl/character/wrap_stage01_v01.safetensors",
       "lora_qwen": "training_checkpoints/trained/character/qwen_wrap_stage01_v01/qwen_wrap_stage01_v01_000001250.safetensors",
-      "lora_chroma": "chroma/character/wrap_placeholder.safetensors"
+      "lora_chroma": "chroma/character/wrap_placeholder.safetensors",
+      "power_sdxl": 1.0,
+      "power_qwen": 1.0,
+      "power_chroma": 1.0,
+      "character_prompt": ""
     }
   }
 }
