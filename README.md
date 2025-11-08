@@ -8,7 +8,7 @@ This package includes four nodes:
 1. **Easy File Name** - Full path and user selection with multiple outputs
 2. **User Select** - Simple user-only selection node
 3. **Load Images From Directory Path** - Load images from a directory path with advanced options
-4. **Character Lora Select** - Auto-detect characters and load pre-configured lora file names
+4. **Character Lora Select** - Config-driven character presets with lora files, power sliders, and prompts
 
 ## Features
 
@@ -19,6 +19,8 @@ This package includes four nodes:
 - **Safety Validation**: Node errors if not properly configured - no accidental missing selections
 - **No Manual Entry**: No need to type paths manually - just select from the dropdowns
 - **Hot Reload**: Changes to config are picked up when you add/refresh the node - no restart needed
+- **Character Presets**: Define per-character SDXL/QWEN/Chroma loras, per-model power values, and reusable prompt snippets in `character_config.json`
+- **Visual Editor**: Use `character_config_editor.html` to manage lora paths, power sliders, and prompts in a modern dark-mode UI
 
 ## Installation
 
@@ -184,88 +186,90 @@ The node will automatically handle different image sizes, formats, and orientati
 
 ## Character Lora Select Node
 
-This node automatically detects characters from a configured folder and outputs pre-configured lora file names for easy character loading. Perfect for managing multiple character loras across different models.
+This node reads the `character_config.json` file and outputs pre-configured lora file names, power values, and an optional prompt for easy character loading. Perfect for managing multiple character loras across different models in one central place.
 
 ### Configuration (`character_config.json`)
 
 **Easy Way**: Open `character_config_editor.html` in your browser for a visual editor with search and live preview!
 
-**Manual Way**: Edit the `character_config.json` file to configure your character folder and lora mappings:
+**Manual Way**: Edit the `character_config.json` file to configure your character mappings:
 
 ```json
 {
-  "character_folder": "X:\\path\\to\\characters",
   "character_loras": {
     "bubble": {
-      "lora_sdxl": "bubble_loraSDXL.safetensors",
-      "lora_qwen": "bubble_loraQWEN.safetensors"
+      "lora_sdxl": "sdxl/character/bubble.safetensors",
+      "power_sdxl": 0.85,
+      "lora_qwen": "qwen/character/bubble.safetensors",
+      "power_qwen": 1.0,
+      "lora_chroma": "chroma/character/bubble.safetensors",
+      "power_chroma": 0.75,
+      "character_prompt": "Energetic, neon-accented heroine with playful poses."
     },
     "sophie": {
-      "lora_sdxl": "sophie_loraSDXL.safetensors",
-      "lora_qwen": "sophie_loraQWEN.safetensors"
+      "lora_sdxl": "sdxl/character/sophie.safetensors",
+      "power_sdxl": 1.0,
+      "lora_qwen": "qwen/character/sophie.safetensors",
+      "power_qwen": 1.0,
+      "lora_chroma": "chroma/character/sophie.safetensors",
+      "power_chroma": 1.0,
+      "character_prompt": "Calm strategist with silver hair and holographic visor."
     }
   }
 }
 ```
 
-- **character_folder**: Absolute path to the folder containing your character subdirectories
-- **character_loras**: Object mapping character names to their lora files
-  - Each character has two lora entries: `lora_sdxl` and `lora_qwen`
-  - Use just the filename (e.g., `"bubble_loraSDXL.safetensors"`)
+- **character_loras**: Object mapping character names to their configuration
+  - `lora_sdxl`, `lora_qwen`, `lora_chroma`: Filenames or relative paths for each model family
+  - `power_sdxl`, `power_qwen`, `power_chroma`: Float multipliers applied when loading the LoRAs
+  - `character_prompt`: Optional text snippet you can pipe into prompt builders
 
 ### How It Works
 
-1. The node scans the `character_folder` and finds all subdirectories
-2. Each subdirectory name becomes a character option in the dropdown
-3. When you select a character, the node looks up that character in `character_loras`
-4. It outputs the two configured lora filenames as strings
-
-### Folder Structure Example
-
-```
-X:\path\to\characters\
-  bubble\
-    (character files)
-  sophie\
-    (character files)
-  amy\
-    (character files)
-```
-
-The dropdown will show: **bubble**, **sophie**, **amy**
+1. The node reads `character_config.json` whenever it needs to populate the dropdown
+2. Every key under `character_loras` becomes a selectable character option
+3. When you select a character, the node returns the configured lora filenames, power values, prompt text, and the character name
 
 ### Inputs
 
-- **character**: Dropdown populated with character names from your character folder
+- **character**: Dropdown populated with character names defined in `character_loras`
   - **⚠️ IMPORTANT**: Defaults to "PLEASE SELECT A CHARACTER" - you must choose a value!
 
 ### Outputs
 
-- **lora_sdxl**: The configured SDXL lora filename for the selected character (STRING)
-- **lora_qwen**: The configured QWEN lora filename for the selected character (STRING)
+- **lora_sdxl** (STRING): The configured SDXL LoRA filename/path
+- **power_sdxl** (FLOAT): Recommended strength for the SDXL LoRA
+- **lora_qwen** (STRING): The configured QWEN LoRA filename/path
+- **power_qwen** (FLOAT): Recommended strength for the QWEN LoRA
+- **lora_chroma** (STRING): The configured Chroma LoRA filename/path
+- **power_chroma** (FLOAT): Recommended strength for the Chroma LoRA
+- **character_prompt** (STRING): Prompt snippet or style guidance for the character
+- **character_name** (STRING): The selected character for easy piping downstream
 
 ### Usage Example
 
 1. Add the "Character Lora Select" node to your workflow
 2. Select a character from the dropdown (e.g., "bubble")
 3. Connect the outputs:
-   - `lora_sdxl` → to your SDXL lora loader node
-   - `lora_qwen` → to your QWEN lora loader node
-4. The lora loaders will receive the pre-configured filenames
+   - `lora_sdxl` / `power_sdxl` → to your SDXL LoRA loader
+   - `lora_qwen` / `power_qwen` → to your QWEN LoRA loader
+   - `lora_chroma` / `power_chroma` → to any Chromatic LoRA loader or equivalent
+   - `character_prompt` → to your prompt builder or text node
+4. The loaders will receive pre-configured filenames along with recommended strengths and the prompt text
 
 ### Benefits
 
 - **No Manual Entry**: Select characters from a dropdown instead of typing lora names
 - **Centralized Configuration**: Manage all character-lora mappings in one config file
-- **Auto-Discovery**: Automatically detects new characters when they're added to the folder
-- **Multi-Model Support**: Configure different loras for different models (SDXL, QWEN, etc.)
+- **Prompt Ready**: Share consistent character prompts across workflows with one config entry
+- **Multi-Model Support**: Configure different loras for different models (SDXL, QWEN, Chroma, etc.) with per-model strengths
 - **Hot Reload**: Changes to the config are picked up when you refresh the node
 
 ### Notes
 
-- The node only outputs the lora filenames as strings - you still need lora loader nodes to actually load them
-- Both lora fields are optional - if a character doesn't need a particular lora, you can leave it as an empty string
-- Character names in the config must match the folder names exactly (case-sensitive)
+- The node outputs filenames and floats—you still need loader nodes to apply the LoRAs
+- Any field can be left blank; the node logs a warning so you know what’s missing
+- Character names are case-sensitive and must match across your config and workflows
 
 ### HTML Config Editor
 
@@ -285,13 +289,15 @@ The `character_config_editor.html` file provides a visual interface for editing 
 - 🧹 **Clear All**: Quick reset button for all fields
 - 🔄 **Reload**: Switch to a different config file without closing the editor
 - ⌨️ **Keyboard Support**: Press Enter to quickly add new characters
+- 🎚️ **Power Controls**: Adjust SDXL/QWEN/Chroma power sliders with validation
+- 📝 **Prompt Editor**: Store reusable character prompt snippets alongside the lora selections
 
 **How to Use:**
 1. Open `character_config_editor.html` in any web browser
 2. **Load your `character_config.json`** file by clicking the upload area or dragging the file
 3. The editor will populate with all characters from your config
 4. **Add new characters**: Type a name in the text field and click "Add Character" (or press Enter)
-5. **Edit lora paths**: Fill in or edit the lora filenames for each character
+5. **Edit lora paths**: Fill in or edit the lora filenames and strengths for each character
 6. **Delete characters**: Click the "Delete" button on any character card you want to remove
 7. Click "Generate JSON" to see the updated output
 8. Click "Copy to Clipboard"
