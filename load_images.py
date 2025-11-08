@@ -4,6 +4,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 import itertools
+import random
 
 import folder_paths
 from comfy.k_diffusion.utils import FolderOfImages
@@ -194,6 +195,40 @@ def load_images(directory: str, image_load_cap: int = 0, skip_first_images: int 
     return images, masks, images.size(0), dir_files
 
 
+def load_single_image(image_path: str):
+    """Load a single image file and return as tensor"""
+    image_path = strip_path(image_path)
+    if not os.path.isfile(image_path):
+        raise FileNotFoundError(f"Image '{image_path}' cannot be found.")
+    
+    image = Image.open(image_path)
+    image = ImageOps.exif_transpose(image)
+    image = image.convert("RGB")
+    image_np = np.array(image, dtype=np.float32) / 255.0
+    image_tensor = torch.from_numpy(image_np).unsqueeze(0)
+    return image_tensor, os.path.abspath(image_path)
+
+def load_random_image_from_directory(directory: str, seed: int = 0):
+    """Load a single random image from a directory based on seed"""
+    directory = strip_path(directory)
+    if not os.path.isdir(directory):
+        raise FileNotFoundError(f"Directory '{directory}' cannot be found.")
+
+    dir_files = get_sorted_dir_files_from_directory(
+        directory,
+        skip_first_images=0,
+        select_every_nth=1,
+        extensions=FolderOfImages.IMG_EXTENSIONS
+    )
+
+    if len(dir_files) == 0:
+        raise FileNotFoundError(f"No image files in directory '{directory}'.")
+
+    rng = random.Random(seed)
+    selected_path = rng.choice(dir_files)
+    return load_single_image(selected_path)
+
+
 # Main Node Class
 class LoadImagesFromDirectoryPath:
     """Load images from a directory path"""
@@ -242,12 +277,95 @@ class LoadImagesFromDirectoryPath:
         return validate_load_images(strip_path(directory))
 
 
+class LoadImageFromPath:
+    """Load a single image from a provided path"""
+    
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "image_path": ("STRING", {"placeholder": "X://path/to/image.png", "vhs_path_extensions": []}),
+            }
+        }
+    
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("IMAGE", "file_path")
+    FUNCTION = "load_image"
+    CATEGORY = "EasyFilePaths"
+    
+    def load_image(self, image_path: str):
+        if image_path is None:
+            raise ValueError("image_path is required.")
+        image_tensor, abs_path = load_single_image(image_path)
+        return (image_tensor, abs_path)
+    
+    @classmethod
+    def IS_CHANGED(cls, image_path: str):
+        if image_path is None:
+            return "input"
+        image_path = strip_path(image_path)
+        if not os.path.isfile(image_path):
+            return "missing"
+        return calculate_file_hash(image_path)
+    
+    @classmethod
+    def VALIDATE_INPUTS(cls, image_path: str):
+        if image_path is None:
+            return True
+        image_path = strip_path(image_path)
+        if not os.path.isfile(image_path):
+            return f"Image '{image_path}' cannot be found."
+        return True
+
+
+class LoadRandomImageFromFolderPath:
+    """Load a single random image from a directory using a seed"""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "directory": ("STRING", {"placeholder": "X://path/to/images", "vhs_path_extensions": []}),
+                "seed": ("INT", {"default": 0, "min": 0, "max": BIGMAX, "step": 1}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("IMAGE", "file_path")
+    FUNCTION = "load_random_image"
+    CATEGORY = "EasyFilePaths"
+
+    def load_random_image(self, directory: str, seed: int):
+        images, file_path = load_random_image_from_directory(directory, seed)
+        return (images, file_path)
+
+    @classmethod
+    def IS_CHANGED(cls, directory: str, seed: int, **kwargs):
+        if directory is None:
+            return "input"
+        directory = strip_path(directory)
+        if not os.path.isdir(directory):
+            return "missing"
+        digest = is_changed_load_images(directory, **kwargs)
+        return f"{seed}:{digest}"
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, directory: str, **kwargs):
+        if directory is None:
+            return True
+        return validate_load_images(strip_path(directory))
+
+
 # Export the node
 NODE_CLASS_MAPPINGS = {
-    "LoadImagesFromDirectoryPath": LoadImagesFromDirectoryPath
+    "LoadImagesFromDirectoryPath": LoadImagesFromDirectoryPath,
+    "LoadImageFromPath": LoadImageFromPath,
+    "LoadRandomImageFromFolderPath": LoadRandomImageFromFolderPath,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "LoadImagesFromDirectoryPath": "Load Images From Directory Path"
+    "LoadImagesFromDirectoryPath": "Load Images From Directory Path",
+    "LoadImageFromPath": "Load Image From Path",
+    "LoadRandomImageFromFolderPath": "Load Random Image From Folder Path",
 }
 

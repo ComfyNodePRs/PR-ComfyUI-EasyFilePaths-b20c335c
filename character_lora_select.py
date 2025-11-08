@@ -3,8 +3,8 @@ import json
 
 
 def load_character_config():
-    """Load character configuration from character_config.json"""
-    config_path = os.path.join(os.path.dirname(__file__), "character_config.json")
+    """Load character configuration from configs/character_config.json"""
+    config_path = os.path.join(os.path.dirname(__file__), "configs", "character_config.json")
     character_loras = {}
     
     if os.path.exists(config_path):

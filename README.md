@@ -4,22 +4,25 @@ Custom ComfyUI nodes that automatically populate dropdowns based on your folder 
 
 ## Available Nodes
 
-This package includes four nodes:
+This package includes six core node families:
 1. **Easy File Name** - Full path and user selection with multiple outputs
 2. **User Select** - Simple user-only selection node
-3. **Load Images From Directory Path** - Load images from a directory path with advanced options
+3. **Load Images** - Directory loader plus single-image helpers (`Load Images From Directory Path`, `Load Image From Path`, `Load Random Image From Folder Path`)
 4. **Character Lora Select** - Config-driven character presets with lora files, power sliders, and prompts
+5. **Action Lora Selectors** - WAN / Chroma / QWEN action pickers with shared config
+6. **Easy Loaders** - LoRA, UNET, Checkpoint, CLIP, and VAE hint-based loaders
 
 ## Features
 
 - **Automatic Dropdown Population**: Scans your configured folder structure and populates dropdowns with available paths
 - **User Selection**: Second dropdown for user selection from configurable user list
-- **Configurable**: Edit `config.json` for paths and `users.json` for users
+- **Configurable**: Edit `configs/storylist_config.json` for paths and `users.json` for users
 - **Three Outputs**: Outputs relative paths, absolute paths, and user names
 - **Safety Validation**: Node errors if not properly configured - no accidental missing selections
 - **No Manual Entry**: No need to type paths manually - just select from the dropdowns
 - **Hot Reload**: Changes to config are picked up when you add/refresh the node - no restart needed
-- **Character Presets**: Define per-character SDXL/QWEN/Chroma loras, per-model power values, and reusable prompt snippets in `character_config.json`
+- **Character Presets**: Define per-character SDXL/QWEN/Chroma loras, per-model power values, and reusable prompt snippets in `configs/character_config.json`
+- **Action Presets**: Configure WAN, Chroma, and QWEN action mappings in `configs/action_config.json`
 - **Visual Editor**: Use `character_config_editor.html` to manage lora paths, power sliders, and prompts in a modern dark-mode UI
 
 ## Installation
@@ -33,9 +36,9 @@ This package includes four nodes:
 
 ## Configuration
 
-### Paths Configuration (`config.json`)
+### Story List Configuration (`configs/storylist_config.json`)
 
-Edit the `config.json` file in this folder. **Use absolute paths** for the `base_folder`:
+Edit the `configs/storylist_config.json` file in this folder. **Use absolute paths** for the `base_folder`:
 
 ```json
 {
@@ -128,7 +131,7 @@ The output will be a string in this format, ready to use for file naming.
 
 ## How It Works
 
-1. When the node is added to your workflow, it reads the `config.json` file
+1. When the node is added to your workflow, it reads the `configs/storylist_config.json` file
 2. It scans the `base_folder` looking for directories matching `story_pattern`
 3. For each story found, it constructs a path like `{character}\{story_pattern}\{story_name}`
 4. These paths are populated into the dropdown
@@ -138,61 +141,61 @@ The output will be a string in this format, ready to use for file naming.
 
 ### Refreshing the Node
 
-Changes to `config.json` and `users.json` are picked up automatically:
+Changes to `configs/storylist_config.json` and `users.json` are picked up automatically:
 - **Delete** the existing Easy File Name node from your workflow
 - **Add** a new Easy File Name node
 - Both dropdowns will now reflect the latest configuration
 
 No need to restart ComfyUI!
 
-## Load Images From Directory Path Node
+## Load Images Nodes
 
-This node loads a batch of images from a directory path. It's a standalone version extracted from the Video Helper Suite with no dependencies on that extension.
+This suite covers batch loading, single file loading, and deterministic random sampling.
 
-### Inputs
+### Load Images From Directory Path
 
-- **directory** (required): Full path to the directory containing images (e.g., `X:/path/to/images`)
-- **image_load_cap** (optional): Maximum number of images to load (0 = load all)
-- **skip_first_images** (optional): Number of images to skip from the beginning
-- **select_every_nth** (optional): Load every Nth image (e.g., 2 = load every 2nd image)
-- **meta_batch** (optional): VHS_BatchManager for advanced batch processing
+- **Inputs**
+  - `directory` (STRING, required): Folder containing images (e.g., `X:/path/to/images`)
+  - `image_load_cap`, `skip_first_images`, `select_every_nth` (INT): Filtering controls
+  - `meta_batch` (VHS_BatchManager, optional): Integrates with Video Helper Suite batching
+- **Outputs**
+  - `IMAGE`: Batch tensor
+  - `MASK`: Alpha masks (or empty masks)
+  - `frame_count`: Number of frames returned
+  - `file_paths`: List of absolute file paths
+- **Features**
+  - Maintains consistent dimensions via resizing to the most common shape
+  - Tracks directory changes via hashing for smart caching
+  - Supports batching helpers via `meta_batch`
 
-### Outputs
+### Load Image From Path
 
-- **IMAGE**: Batch of loaded images as tensors
-- **MASK**: Alpha channel masks (if images have transparency)
-- **frame_count**: Number of images loaded
-- **file_paths**: List of strings containing the full path to each loaded image file
+- **Inputs**
+  - `image_path` (STRING): Absolute or relative path to a single image
+- **Outputs**
+  - `IMAGE`: Single image tensor
+  - `file_path`: Absolute path to the loaded file
+- **Use Case**: When you already know the exact file to fetch without scanning directories.
 
-### Features
+### Load Random Image From Folder Path
 
-- **Automatic Size Normalization**: All images are resized to the most common dimensions in the batch
-- **Alpha Channel Support**: Automatically detects and processes transparency
-- **Progress Bar**: Shows loading progress in ComfyUI
-- **File Caching**: Uses file hashes to detect when directory contents change
-- **Filtering Options**: Skip images, limit count, or select at intervals
-
-### Usage Example
-
-1. Add the "Load Images From Directory Path" node to your workflow
-2. Enter the full path to your image directory (e.g., `X:/renders/output`)
-3. Optionally configure loading parameters:
-   - Set `image_load_cap` to 100 to load only the first 100 images
-   - Set `skip_first_images` to 10 to skip the first 10 images
-   - Set `select_every_nth` to 2 to load every other image
-4. Connect the IMAGE output to your processing nodes
-
-The node will automatically handle different image sizes, formats, and orientations.
+- **Inputs**
+  - `directory` (STRING): Folder to sample from
+  - `seed` (INT): Deterministic random seed to pick a single image
+- **Outputs**
+  - `IMAGE`: Single image tensor selected by the seed
+  - `file_path`: Absolute path of the chosen image
+- **Use Case**: Procedural or seeded generation where reproducible randomness is needed.
 
 ## Character Lora Select Node
 
-This node reads the `character_config.json` file and outputs pre-configured lora file names, power values, and an optional prompt for easy character loading. Perfect for managing multiple character loras across different models in one central place.
+This node reads the `configs/character_config.json` file and outputs pre-configured lora file names, power values, and an optional prompt for easy character loading. Perfect for managing multiple character loras across different models in one central place.
 
-### Configuration (`character_config.json`)
+### Configuration (`configs/character_config.json`)
 
 **Easy Way**: Open `character_config_editor.html` in your browser for a visual editor with search and live preview!
 
-**Manual Way**: Edit the `character_config.json` file to configure your character mappings:
+**Manual Way**: Edit the `configs/character_config.json` file to configure your character mappings:
 
 ```json
 {
@@ -226,7 +229,7 @@ This node reads the `character_config.json` file and outputs pre-configured lora
 
 ### How It Works
 
-1. The node reads `character_config.json` whenever it needs to populate the dropdown
+1. The node reads `configs/character_config.json` whenever it needs to populate the dropdown
 2. Every key under `character_loras` becomes a selectable character option
 3. When you select a character, the node returns the configured lora filenames, power values, prompt text, and the character name
 
@@ -294,20 +297,65 @@ The `character_config_editor.html` file provides a visual interface for editing 
 
 **How to Use:**
 1. Open `character_config_editor.html` in any web browser
-2. **Load your `character_config.json`** file by clicking the upload area or dragging the file
+2. **Load your `configs/character_config.json`** file by clicking the upload area or dragging the file
 3. The editor will populate with all characters from your config
 4. **Add new characters**: Type a name in the text field and click "Add Character" (or press Enter)
 5. **Edit lora paths**: Fill in or edit the lora filenames and strengths for each character
 6. **Delete characters**: Click the "Delete" button on any character card you want to remove
 7. Click "Generate JSON" to see the updated output
 8. Click "Copy to Clipboard"
-9. Paste the JSON back into `character_config.json` and save
+9. Paste the JSON back into `configs/character_config.json` and save
 
 **Tips:**
 - The editor dynamically loads from your JSON file, so it works with any number of characters
 - New characters are automatically highlighted in green and scrolled into view
 - If you try to add a duplicate character, it will scroll to the existing one
 - All your existing data is preserved when loading the file
+
+## Action Lora Select Nodes
+
+Three companion nodes share a single `configs/action_config.json` file, each focused on a model family.
+
+### Configuration (`configs/action_config.json`)
+
+```json
+{
+  "wan_actions": {
+    "martial_stance": {
+      "primary_lora": "wan/actions/martial_stance_primary.safetensors",
+      "secondary_lora": "wan/actions/martial_stance_refiner.safetensors"
+    },
+    "power_leap": {
+      "primary_lora": "wan/actions/power_leap_primary.safetensors",
+      "secondary_lora": "wan/actions/power_leap_refiner.safetensors"
+    }
+  },
+  "chroma_actions": {
+    "color_burst": "chroma/actions/color_burst.safetensors"
+  },
+  "qwen_actions": {
+    "command_pose": "qwen/actions/command_pose.safetensors"
+  }
+}
+```
+
+- `wan_actions`: Object keyed by action name with `primary_lora` / `secondary_lora`
+- `chroma_actions`: Action name → lora path string
+- `qwen_actions`: Action name → lora path string
+
+### WAN Action Select
+- **Outputs**: `primary_lora`, `secondary_lora`
+- **Use Case**: Workflows that need a two-stage or base/refiner pairing.
+
+### Chroma Action Select
+- **Outputs**: Single `lora_name`
+- **Use Case**: Chromatic LoRA lookups with simple mappings.
+
+### QWEN Action Select
+- **Outputs**: Single `lora_name`
+- **Use Case**: QWEN LoRA selections using shared config data.
+
+All nodes automatically expose available actions by reading the relevant section in `configs/action_config.json`. Add or edit entries, then refresh the node in ComfyUI to pick up changes.
 
 ## Easy Lora Loader Node
 

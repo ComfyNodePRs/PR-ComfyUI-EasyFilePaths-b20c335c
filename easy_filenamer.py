@@ -2,22 +2,24 @@ import os
 import json
 from typing import List, Tuple
 
+CONFIG_DIR = os.path.join(os.path.dirname(__file__), "configs")
+STORYLIST_CONFIG = os.path.join(CONFIG_DIR, "storylist_config.json")
+
 def load_config():
-    """Load configuration from config.json"""
-    config_path = os.path.join(os.path.dirname(__file__), "config.json")
+    """Load configuration from configs/storylist_config.json"""
     base_folder = ""
     story_pattern = "stories"
     
-    if os.path.exists(config_path):
+    if os.path.exists(STORYLIST_CONFIG):
         try:
-            with open(config_path, 'r') as f:
+            with open(STORYLIST_CONFIG, 'r') as f:
                 config = json.load(f)
                 base_folder = config.get("base_folder", "")
                 story_pattern = config.get("story_pattern", "stories")
         except Exception as e:
-            print(f"Error loading config: {e}")
+            print(f"Error loading storylist config: {e}")
     else:
-        print("Config file not found. Using defaults.")
+        print("Storylist config file not found. Using defaults.")
     
     return base_folder, story_pattern
 

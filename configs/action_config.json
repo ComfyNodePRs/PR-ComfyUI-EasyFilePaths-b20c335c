@@ -1,0 +1,27 @@
+{
+  "wan_actions": {
+    "placeholder": {
+      "primary_lora": "placeholder.safetensors",
+      "secondary_lora": "placeholder.safetensors"
+    },
+    "power_leap": {
+      "primary_lora": "placeholder.safetensors",
+      "secondary_lora": "placeholder.safetensors"
+    },
+    "arc_strike": {
+      "primary_lora": "placeholder.safetensors",
+      "secondary_lora": "placeholder.safetensors"
+    }
+  },
+  "chroma_actions": {
+    "placeholder": "placeholder.safetensors",
+    "aurora_sweep": "placeholder.safetensors",
+    "prism_dash": "placeholder.safetensors"
+  },
+  "qwen_actions": {
+    "placeholder": "placeholder.safetensors",
+    "cipher_cast": "placeholder.safetensors",
+    "aerial_scribe": "placeholder.safetensors"
+  }
+}
+
