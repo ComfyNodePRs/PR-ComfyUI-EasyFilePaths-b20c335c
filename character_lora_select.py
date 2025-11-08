@@ -107,8 +107,8 @@ class CharacterLoraSelectNode:
             }
         }
     
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("lora_sdxl", "lora_qwen", "character_name")
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("lora_sdxl", "lora_qwen", "lora_chroma", "character_name")
     FUNCTION = "process"
     CATEGORY = "EasyFilePaths"
     DESCRIPTION = "Select a character and automatically load pre-configured lora file names"
@@ -130,17 +130,20 @@ class CharacterLoraSelectNode:
         # Get the lora configuration for this character
         lora_config = character_loras[character]
         
-        # Extract the two lora names
+        # Extract configured lora names
         lora_sdxl = lora_config.get("lora_sdxl", "")
         lora_qwen = lora_config.get("lora_qwen", "")
+        lora_chroma = lora_config.get("lora_chroma", "")
         
-        # Validate that both loras are configured
+        # Validate that loras are configured
         if not lora_sdxl:
             print(f"Warning: No lora_sdxl configured for character '{character}'")
         if not lora_qwen:
             print(f"Warning: No lora_qwen configured for character '{character}'")
-        
-        return (lora_sdxl, lora_qwen, character)
+        if not lora_chroma:
+            print(f"Warning: No lora_chroma configured for character '{character}'")
+
+        return (lora_sdxl, lora_qwen, lora_chroma, character)
 
 
 # Export the node registration

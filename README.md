@@ -302,3 +302,160 @@ The `character_config_editor.html` file provides a visual interface for editing 
 - New characters are automatically highlighted in green and scrolled into view
 - If you try to add a duplicate character, it will scroll to the existing one
 - All your existing data is preserved when loading the file
+
+## Easy Lora Loader Node
+
+A forgiving LoRA loader that takes a free-form string and resolves it to the first matching LoRA in your ComfyUI `loras` paths.
+
+### Inputs
+
+- `model` (MODEL): The base model input
+- `lora_hint` (STRING): A free-form hint, e.g. `sarah.safetensors` or `sarah`
+- `strength_model` (FLOAT): LoRA strength for the model branch (default 1.0)
+
+### Matching Rules (case-insensitive)
+
+1. Exact match with listed LoRA path (as shown by ComfyUI)
+2. Endswith match (e.g. `.../sarah.safetensors` endswith `sarah.safetensors`)
+3. Contains match (fallback)
+
+Conveniences:
+- If no extension in the hint, tries `name.safetensors` then `name.pt`
+- Backslashes are normalized to forward slashes
+- If multiple matches, the first is used and a warning is printed
+
+### Outputs
+
+- `MODEL`: The model with the resolved LoRA applied (clip strength 0)
+- `lora_full_path` (STRING): The absolute full path to the resolved LoRA file
+
+### Example
+
+- Input: `lora_hint = "sarah.safetensors"`
+- Actual LoRA path on disk: `.../loras/characters/red/sarah.safetensors`
+- Result: The node resolves and loads that LoRA, and outputs its absolute path
+
+## Easy UNET Loader Node
+
+A forgiving UNET loader that takes a free-form string and resolves it to the first matching diffusion model in your ComfyUI `diffusion_models` paths.
+
+### Inputs
+
+- `unet_hint` (STRING): A free-form hint, e.g. `realisticVision.safetensors` or `realisticVision`
+- `weight_dtype` (choice): `default`, `fp8_e4m3fn`, `fp8_e4m3fn_fast`, `fp8_e5m2`
+
+### Matching Rules (case-insensitive)
+
+1. Exact match with listed model path (as shown by ComfyUI)
+2. Endswith match (e.g. `.../foo/rv.safetensors` endswith `rv.safetensors`)
+3. Contains match (fallback)
+
+Conveniences:
+- If no extension in the hint, tries `name.safetensors`, then `name.ckpt`, then `name.pt`
+- Backslashes are normalized to forward slashes
+- If multiple matches, the first is used and a warning is printed
+
+### Outputs
+
+- `MODEL`: The loaded UNET diffusion model
+- `unet_full_path` (STRING): The absolute full path to the resolved model file
+
+### Example
+
+- Input: `unet_hint = "realisticVision"`
+- Actual model path on disk: `.../diffusion_models/realisticVision_v6.0.safetensors`
+- Result: The node resolves and loads that model, and outputs its absolute path
+
+## Easy Checkpoint Loader Node
+
+A forgiving checkpoint loader that accepts a free-form checkpoint hint, resolves the first match, and loads the checkpoint. If supported by your ComfyUI version, the config is guessed automatically.
+
+### Inputs
+
+- `ckpt_hint` (STRING): Free-form hint for the checkpoint, e.g. `sdxl.safetensors` or `sdxl`
+
+### Matching Rules (case-insensitive)
+
+1. Exact match with listed file path (as shown by ComfyUI)
+2. Endswith match (e.g. `.../checkpoints/sdxl.safetensors` endswith `sdxl.safetensors`)
+3. Contains match (fallback)
+
+Conveniences:
+- If `ckpt_hint` has no extension, tries `.safetensors`, then `.ckpt`, then `.pt`
+- Backslashes are normalized to forward slashes
+- If multiple matches, the first is used and a warning is printed
+
+### Outputs
+
+- `MODEL`: The loaded base model
+- `CLIP`: The loaded CLIP model
+- `VAE`: The loaded VAE
+- `ckpt_full_path` (STRING): Absolute path to the resolved checkpoint file
+
+### Example
+
+- Input: `ckpt_hint = "sdxl"`
+- Actual file on disk: `.../checkpoints/sdxl_v1.safetensors`
+- Result: The node resolves and loads the checkpoint, and outputs the checkpoint absolute path
+
+## Easy CLIP Loader Node
+
+A forgiving CLIP/text encoder loader that takes a free-form hint and resolves it to the first matching text encoder.
+
+### Inputs
+
+- `clip_hint` (STRING): A free-form hint, e.g. `t5_xxl.safetensors` or `mochi_t5`
+- `type` (choice): Selects the CLIP type (e.g. `stable_diffusion`, `sd3`, `mochi`, etc.)
+- `device` (choice, advanced): `default` or `cpu` to force CPU loading
+
+### Matching Rules (case-insensitive)
+
+1. Exact match with listed text encoder path (as shown by ComfyUI)
+2. Endswith match (e.g. `.../text_encoders/t5_xxl.safetensors` endswith `t5_xxl.safetensors`)
+3. Contains match (fallback)
+
+Conveniences:
+- If no extension in the hint, tries `.safetensors`, then `.pt`, then `.bin`
+- Backslashes are normalized to forward slashes
+- If multiple matches, the first is used and a warning is printed
+
+### Outputs
+
+- `CLIP`: The loaded text encoder
+- `clip_full_path` (STRING): Absolute path to the resolved text encoder file
+
+### Example
+
+- Input: `clip_hint = "t5_xxl"`
+- Actual file on disk: `.../text_encoders/t5_xxl.safetensors`
+- Result: The node resolves and loads the text encoder, and outputs its absolute path
+
+## Easy VAE Loader Node
+
+A forgiving VAE loader that accepts a free-form hint and resolves it to the first matching VAE option from the standard VAE list (including special options like `taesd`, `taesdxl`, `taesd3`, `taef1`, and `pixel_space`).
+
+### Inputs
+
+- `vae_hint` (STRING): A free-form hint, e.g. `sdxl_vae.safetensors` or `taesdxl` or `pixel_space`
+
+### Matching Rules (case-insensitive)
+
+1. Exact match with listed VAE option (as shown by ComfyUI)
+2. Endswith match (for file-backed VAEs, e.g. `.../vae/sdxl_vae.safetensors` endswith `sdxl_vae.safetensors`)
+3. Contains match (fallback)
+
+Conveniences:
+- If no extension in the hint, tries `.safetensors`, then `.pt`, then `.ckpt`
+- Backslashes are normalized to forward slashes
+- If multiple matches, the first is used and a warning is printed
+
+### Outputs
+
+- `VAE`: The loaded VAE
+- `vae_full_path` (STRING): Absolute path if file-backed; empty for virtual options like `pixel_space`/`taesd*`
+
+### Example
+
+- Input: `vae_hint = "sdxl_vae"`
+- Actual file on disk: `.../vae/sdxl_vae.safetensors`
+- Result: The node resolves and loads the VAE, and outputs its absolute path
